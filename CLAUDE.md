@@ -14,7 +14,7 @@ Tests live in `Assets/Coroutines/Tests/Runtime` (Play Mode only). There is no Ed
 
 ## Distribution
 
-The module is a UPM package. Its root is `Assets/Coroutines`, which holds `package.json` (`com.angrykoala.coroutines`, version 2.0.0). Consumers install it from git with `?path=/Assets/Coroutines#<tag>`. It depends on `com.angrykoala.services` 2.0.0, which the project must also list in its own `Packages/manifest.json`, because Unity does not resolve git dependencies between packages.
+The module is a UPM package. Its root is `Assets/Coroutines`, which holds `package.json` (`com.angrykoala.coroutines`, version 2.0.1). Consumers install it from git with `?path=/Assets/Coroutines#<tag>`. It depends on `com.angrykoala.services` 2.0.0, which the project must also list in its own `Packages/manifest.json`, because Unity does not resolve git dependencies between packages.
 
 ## Architecture
 
