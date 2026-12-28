@@ -12,6 +12,14 @@ A coroutine service for Unity. Systems start coroutines through one service, opt
 
 - Motion for show, for example a fade or a bounce. Use a tween (DOTween) for that. A tween is not a coroutine, and the Coroutine Service is not built to run many of them.
 
+<a id="what-it-needs"></a>
+
+## Requirements
+
+- Unity 6000.3 or later, as declared in `package.json`.
+- The Services module, `com.angrykoala.services` 2.0.0, listed in the project's `manifest.json`.
+- Tests need `com.unity.test-framework`.
+
 ## Install
 
 Add the package to the project's `Packages/manifest.json`. The Services module must be listed too:
@@ -23,7 +31,9 @@ Add the package to the project's `Packages/manifest.json`. The Services module m
 
 Unity does not resolve git dependencies between packages. Each AngryKoala module must be listed in the project's own `manifest.json`.
 
-Minimum Unity version: 6000.3 (from `package.json`). Developed and tested on Unity 6000.6.
+## Scene setup
+
+Add one `CoroutineService` to a GameObject that stays active for the lifetime of the routines it runs.
 
 ## Public interface
 
@@ -137,26 +147,26 @@ public sealed class EnemySpawner : MonoBehaviour
 }
 ```
 
-## Rules
+<a id="rules"></a>
+
+## Lifecycle
 
 - An owner's coroutines end when the owner is destroyed or its GameObject becomes inactive in the hierarchy. Disabling only the component does not end them.
-- `Run`, `RunDelayed` and `RunNextFrame` with a destroyed or inactive owner do not start, and log a warning.
+- If a pooled component owns routines, call `coroutines.StopAll(this)` on its `ICoroutineService` in `IPoolable.OnReturnedToPool()`. Use the same owner passed to `Run`, `RunDelayed` or `RunNextFrame`. The pool can reuse the object before the next coroutine update sees it inactive.
 - Disabling or destroying the service stops every coroutine and clears its records. A disabled service refuses `Run` and the other start methods, and logs a warning.
 - A routine that finishes before `Run` returns gives back null, and leaves no record.
 - `RunDelayed` with a delay of zero or less calls the action before it returns.
 - `DelayTime.Unscaled` keeps counting while `Time.timeScale` is 0.
-- A routine that throws is logged with its owner, tag and routine name, and then ends. The other coroutines keep running.
 - A routine that yields another `IEnumerator` (`yield return Inner();`) is stepped by the service, so the owner rule and the exception rule cover the nested routine too.
 - `Stop` does not resume a routine that is waiting on the stopped coroutine with `yield return`. That is Unity's behaviour.
 - Stopping a routine does not run its `finally` blocks. That is Unity's behaviour too.
 - `GetData` fills the list you pass in. It is meant for tools, not for gameplay code.
-- Start order: the service registers itself in `Awake`. Callers resolve it in `Start` or later, with `ServiceLocator.Get<ICoroutineService>()`. The service has no `DefaultExecutionOrder`.
+- The service registers itself in `Awake`. Callers resolve it in `Start` or later, with `ServiceLocator.Get<ICoroutineService>()`. The service has no `DefaultExecutionOrder`.
 
-## What it needs
+## Errors
 
-- Unity 6000.3 or later.
-- The Services module, `com.angrykoala.services` 2.0.0, listed in the project's `manifest.json`.
-- Tests need `com.unity.test-framework`.
+- `Run`, `RunDelayed` and `RunNextFrame` with a destroyed or inactive owner do not start, and log a warning.
+- A routine that throws is logged with its owner, tag and routine name, and then ends. The other coroutines keep running.
 
 ## Coroutine Inspector
 
@@ -172,10 +182,12 @@ The window lists each running coroutine with its owner, tag, routine name, and s
 
 ## Tests
 
-The module has Play Mode tests in `Assets/Coroutines/Tests/Runtime`. There is no Edit Mode test assembly, because coroutines run only in Play Mode. Run them from the Test Runner, in Play Mode.
+For a Git package install, include `com.angrykoala.coroutines` in `testables` in the project manifest.
 
-## Status
+Run `AngryKoala.Coroutines.Tests` in Play Mode from the Test Runner. The tests in `Assets/Coroutines/Tests/Runtime` exercise ownership, delays and cancellation.
 
-Tested: 35 Play Mode tests pass on Unity 6000.6.4f1.
+<a id="status"></a>
 
-Not tested: Unity 6000.3, and player builds. Neither has been verified.
+## Verified platforms
+
+The Game Development Template uses this package in the Unity 6000.6.4f1 Editor. Device behavior is unverified.
