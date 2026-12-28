@@ -331,17 +331,6 @@ namespace AngryKoala.Coroutines
 
             public bool MoveNext()
             {
-                if (IsFinished)
-                {
-                    return false;
-                }
-
-                if (HasOwner && !IsOwnerActive(Owner))
-                {
-                    _service.RemoveTrackedRoutine(this);
-                    return false;
-                }
-
                 bool hasNext = false;
 
                 try
@@ -362,11 +351,10 @@ namespace AngryKoala.Coroutines
                 return true;
             }
 
-            // Steps nested routines here instead of handing them to Unity, so that every step of them is
-            // covered by the owner check and the exception handling in MoveNext.
+            // A child can stop the routine or deactivate its owner before the parent resumes in the same frame.
             private bool StepRoutines()
             {
-                while (true)
+                while (!IsFinished && (!HasOwner || IsOwnerActive(Owner)))
                 {
                     int nestedCount = _nestedRoutines?.Count ?? 0;
                     IEnumerator routine = nestedCount > 0 ? _nestedRoutines[nestedCount - 1] : _routine;
@@ -391,6 +379,8 @@ namespace AngryKoala.Coroutines
 
                     _nestedRoutines.RemoveAt(nestedCount - 1);
                 }
+
+                return false;
             }
 
             public void Reset()

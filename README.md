@@ -17,8 +17,8 @@ A coroutine service for Unity. Systems start coroutines through one service, opt
 Add the package to the project's `Packages/manifest.json`. The Services module must be listed too:
 
 ```json
-"com.angrykoala.coroutines": "https://github.com/Falcotte/Coroutine-Service.git?path=/Assets/Coroutines#v2.0.0",
-"com.angrykoala.services": "https://github.com/Falcotte/Service-Locator.git?path=/Assets/Services#v2.0.0"
+"com.angrykoala.coroutines": "https://github.com/Falcotte/Coroutine-Service.git?path=/Assets/Coroutines#v2.0.1",
+"com.angrykoala.services": "https://github.com/Falcotte/Service-Locator.git?path=/Assets/Services#v2.0.1"
 ```
 
 Unity does not resolve git dependencies between packages. Each AngryKoala module must be listed in the project's own `manifest.json`.

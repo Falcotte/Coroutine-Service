@@ -316,6 +316,34 @@ namespace AngryKoala.Coroutines.Tests
         }
 
         [UnityTest]
+        public IEnumerator NestedRoutine_StoppingTagBeforeCompletion_DoesNotResumeParent()
+        {
+            Coroutine coroutine = RunTagged(RunNested(FinishAfter(() => _service.StopAll(_tag))), _tag);
+
+            Assert.That(coroutine, Is.Null);
+            Assert.That(GetActiveCount(), Is.Zero);
+            Assert.That(_stepCount, Is.Zero);
+
+            yield return null;
+            Assert.That(_stepCount, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator NestedRoutine_DeactivatingOwnerBeforeCompletion_DoesNotResumeParent()
+        {
+            PlayModeTestOwner owner = Create<PlayModeTestOwner>("Owner");
+            Coroutine coroutine = RunOwned(RunNested(FinishAfter(() => owner.gameObject.SetActive(false))), owner);
+
+            Assert.That(owner.gameObject.activeSelf, Is.False);
+            Assert.That(coroutine, Is.Null);
+            Assert.That(GetActiveCount(), Is.Zero);
+            Assert.That(_stepCount, Is.Zero);
+
+            yield return null;
+            Assert.That(_stepCount, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator NestedRoutine_StopsWithItsOwnerInTheSameFrame()
         {
             PlayModeTestOwner owner = Create<PlayModeTestOwner>("Owner");
@@ -636,6 +664,12 @@ namespace AngryKoala.Coroutines.Tests
             {
                 yield return null;
             }
+        }
+
+        private static IEnumerator FinishAfter(Action action)
+        {
+            action.Invoke();
+            yield break;
         }
 
         private IEnumerator RunNested(IEnumerator nestedRoutine)
